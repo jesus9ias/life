@@ -125,13 +125,16 @@ describe('T-HOOK-02 — insertPattern clips silently at board edges', () => {
   it('shows no dialog and reports no conflict for a clipped pattern', () => {
     const { result } = renderHook(() => useGameOfLife());
 
-    let diff: ReturnType<typeof result.current.insertPattern>;
+    // Declared with `!`: the assignment happens inside `act`'s callback, which
+    // TypeScript's definite-assignment analysis cannot see through. Asserting it
+    // here rather than at each use keeps the reads honest below.
+    let diff!: ReturnType<typeof result.current.insertPattern>;
     act(() => {
       diff = result.current.insertPattern(GLIDER, DEFAULT_BOARD_ROWS - 1, DEFAULT_BOARD_COLS - 1);
     });
 
     expect(diff).not.toBeNull();
-    expect(diff!.died).toHaveLength(0);
+    expect(diff?.died).toHaveLength(0);
   });
 });
 
