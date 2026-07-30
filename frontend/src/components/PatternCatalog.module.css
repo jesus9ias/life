@@ -1,0 +1,97 @@
+/*
+ * The catalog list. It carries no chrome of its own — the sidebar and the
+ * mobile drawer that host it live in the app shell.
+ */
+
+.catalog {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.category {
+  display: flex;
+  flex-direction: column;
+}
+
+.cards {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+  /* Transparent rather than absent, so selecting a card does not shift layout
+     by adding 1.5px on each side. */
+  border: 1.5px solid transparent;
+  cursor: grab;
+  overflow: hidden;
+  text-align: left;
+  font-family: inherit;
+  transition:
+    box-shadow 140ms ease,
+    border-color 140ms ease;
+}
+
+.card:hover {
+  box-shadow: var(--raised);
+}
+
+.card:active {
+  cursor: grabbing;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Selected: pressed into the surface, with the accent picking it out. */
+.cardSelected {
+  box-shadow: var(--inset);
+  border-color: var(--accent);
+}
+
+.cardName {
+  font-size: var(--font-xs);
+  font-weight: 600;
+  color: var(--text);
+  line-height: 1.3;
+}
+
+.thumbnail {
+  display: block;
+  width: 100%;
+  max-height: 44px;
+  fill: var(--accent);
+}
+
+/*
+ * Mobile: the drawer is wide and short, so cards flow in a grid and sit
+ * thumbnail-first, matching the design bundle's drawer treatment.
+ */
+@media (max-width: 899px) {
+  .cards {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  .card {
+    width: 88px;
+    flex-direction: column-reverse;
+    align-items: center;
+    text-align: center;
+  }
+
+  .cardName {
+    font-size: var(--font-base);
+  }
+}

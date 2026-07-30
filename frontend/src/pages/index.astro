@@ -1,0 +1,30 @@
+---
+import GameOfLifeApp from '@/components/GameOfLifeApp';
+import { DEFAULT_LANGUAGE } from '@/config/constants';
+import defaultTranslation from '@/i18n/es/translation.json';
+import '@/styles/global.css';
+
+// Taken from the locale bundle rather than written here, so the document's
+// title is not the one user-facing string in the app that lives outside i18n.
+// This is the pre-hydration value; the app updates both `lang` and `title`
+// when the language changes, since a static build cannot pre-render either.
+const title = defaultTranslation.app.title;
+---
+
+<!doctype html>
+<html lang={DEFAULT_LANGUAGE}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  </head>
+  <body>
+    <!--
+      One island for the whole app. `client:load` rather than `client:visible`
+      because the board is the page — there is nothing above the fold to defer
+      behind, and the app is useless until it hydrates.
+    -->
+    <GameOfLifeApp client:load />
+  </body>
+</html>

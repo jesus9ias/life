@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    body { margin: 0; padding: 0; box-sizing: border-box; }
+    * { box-sizing: border-box; }
+  </style>
+</helmet>
+<div style="height:100vh;width:100vw;overflow:hidden;display:flex;flex-direction:column;background:#e6e9f2;color:#3c4560;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;">
+
+  <sc-if value="{{ isDesktop }}" hint-placeholder-val="{{ true }}">
+    <div style="display:flex;flex-direction:column;gap:10px;padding:12px 20px;background:#e6e9f2;box-shadow:0 2px 10px rgba(60,69,96,0.06);position:relative;z-index:5;">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:14px;">
+        <div style="font-size:17px;font-weight:700;letter-spacing:-0.01em;">Conway's Game of Life</div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:#e6e9f2;box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;">
+            <button onClick="{{ setLangEn }}" style="{{ langEnStyle }}">EN</button>
+            <button onClick="{{ setLangEs }}" style="{{ langEsStyle }}">ES</button>
+          </div>
+          <button onClick="{{ openExport }}" style="padding:9px 16px;border:none;border-radius:12px;background:#e6e9f2;box-shadow:5px 5px 10px #c3c8d1, -5px -5px 10px #ffffff;font-size:13px;font-weight:600;cursor:pointer;color:#3c4560;">Export</button>
+          <button onClick="{{ triggerImport }}" style="padding:9px 16px;border:none;border-radius:12px;background:#e6e9f2;box-shadow:5px 5px 10px #c3c8d1, -5px -5px 10px #ffffff;font-size:13px;font-weight:600;cursor:pointer;color:#3c4560;">Import</button>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div style="display:flex;gap:10px;">
+          <div style="padding:8px 14px;border-radius:12px;background:#e6e9f2;box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;font-size:13px;">Generation <span style="font-weight:700;margin-left:6px;">{{ generation }}</span></div>
+          <div style="padding:8px 14px;border-radius:12px;background:#e6e9f2;box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;font-size:13px;">Population <span style="font-weight:700;margin-left:6px;">{{ population }}</span></div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button onClick="{{ togglePlay }}" style="{{ playButtonStyle }}">{{ playLabel }}</button>
+          <button onClick="{{ step }}" style="padding:9px 16px;border:none;border-radius:12px;background:#e6e9f2;box-shadow:5px 5px 10px #c3c8d1, -5px -5px 10px #ffffff;font-size:13px;font-weight:600;cursor:pointer;color:#3c4560;">Step</button>
+        </div>
+
+        <div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:#e6e9f2;box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;">
+          <button onClick="{{ setSpeedLow }}" style="{{ speedLowStyle }}">Low</button>
+          <button onClick="{{ setSpeedMedium }}" style="{{ speedMediumStyle }}">Medium</button>
+          <button onClick="{{ setSpeedHigh }}" style="{{ speedHighStyle }}">High</button>
+        </div>
+
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span style="font-size:12px;color:#7b8399;">W</span>
+          <input type="number" value="{{ widthStr }}" onChange="{{ onWidthChange }}" style="width:52px;padding:7px 8px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:inset 2px 2px 4px #c3c8d1, inset -2px -2px 4px #ffffff;font-size:13px;color:#3c4560;" />
+          <span style="font-size:12px;color:#7b8399;">H</span>
+          <input type="number" value="{{ heightStr }}" onChange="{{ onHeightChange }}" style="width:52px;padding:7px 8px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:inset 2px 2px 4px #c3c8d1, inset -2px -2px 4px #ffffff;font-size:13px;color:#3c4560;" />
+          <button onClick="{{ applyGridSize }}" style="padding:8px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;color:#3c4560;">Apply</button>
+        </div>
+
+        <button onClick="{{ toggleGrid }}" style="{{ gridToggleStyle }}">{{ gridToggleLabel }}</button>
+        <button onClick="{{ clearBoard }}" style="padding:8px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;color:#3c4560;">Clear</button>
+        <button onClick="{{ randomFill }}" style="padding:8px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;color:#3c4560;">Random</button>
+      </div>
+    </div>
+
+    <div style="flex:1;display:flex;overflow:hidden;">
+      <div style="width:260px;flex-shrink:0;overflow-y:auto;padding:18px 16px;display:flex;flex-direction:column;gap:22px;background:#e6e9f2;box-shadow:2px 0 10px rgba(60,69,96,0.04);">
+        <sc-for list="{{ categories }}" as="cat" hint-placeholder-count="4">
+          <div>
+            <div style="font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#8890a3;margin-bottom:10px;">{{ cat.label }}</div>
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <sc-for list="{{ cat.patterns }}" as="pat" hint-placeholder-count="3">
+                <div draggable="true" onDragStart="{{ pat.onDragStart }}" onClick="{{ pat.onClick }}" style="{{ pat.cardStyle }}">
+                  <div style="font-size:11px;font-weight:600;color:#3c4560;line-height:1.3;">{{ pat.name }}</div>
+                  <div style="{{ pat.thumbGridStyle }}">
+                    <sc-for list="{{ pat.thumbCells }}" as="tc" hint-placeholder-count="9">
+                      <div style="{{ tc.style }}"></div>
+                    </sc-for>
+                  </div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+
+      <div style="flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:28px;">
+        <div style="{{ boardGridStyle }}">
+          <sc-for list="{{ cells }}" as="cell" hint-placeholder-count="2500">
+            <div onClick="{{ cell.onClick }}" onDragOver="{{ cell.onDragOver }}" onDrop="{{ cell.onDrop }}" style="{{ cell.style }}"></div>
+          </sc-for>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <sc-if value="{{ isMobile }}" hint-placeholder-val="{{ false }}">
+    <div style="display:flex;align-items:center;gap:8px;padding:10px 12px;background:#e6e9f2;box-shadow:0 2px 10px rgba(60,69,96,0.06);flex-wrap:wrap;position:relative;z-index:5;">
+      <div style="padding:7px 10px;border-radius:10px;background:#e6e9f2;box-shadow:inset 2px 2px 4px #c3c8d1, inset -2px -2px 4px #ffffff;font-size:11.5px;">Gen <span style="font-weight:700;">{{ generation }}</span></div>
+      <div style="padding:7px 10px;border-radius:10px;background:#e6e9f2;box-shadow:inset 2px 2px 4px #c3c8d1, inset -2px -2px 4px #ffffff;font-size:11.5px;">Pop <span style="font-weight:700;">{{ population }}</span></div>
+      <button onClick="{{ togglePlay }}" style="{{ playButtonStyleMobile }}">{{ playLabel }}</button>
+      <button onClick="{{ step }}" style="padding:8px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;color:#3c4560;">Step</button>
+      <div style="display:flex;gap:8px;margin-left:auto;">
+        <button onClick="{{ openDrawerPatterns }}" style="padding:8px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;color:#3c4560;">Patterns</button>
+        <button onClick="{{ openDrawerStats }}" style="padding:8px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;color:#3c4560;">Options</button>
+      </div>
+    </div>
+
+    <div style="flex:1;overflow:auto;display:flex;align-items:flex-start;justify-content:center;padding:16px;">
+      <div style="{{ boardGridStyle }}">
+        <sc-for list="{{ cells }}" as="cell" hint-placeholder-count="2500">
+          <div onClick="{{ cell.onClick }}" style="{{ cell.style }}"></div>
+        </sc-for>
+      </div>
+    </div>
+
+    <sc-if value="{{ patternsDrawerOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeDrawer }}" style="position:fixed;inset:0;background:rgba(60,69,96,0.25);z-index:20;"></div>
+      <div style="position:fixed;left:0;right:0;bottom:0;max-height:70vh;overflow-y:auto;background:#e6e9f2;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(60,69,96,0.18);padding:16px;z-index:21;display:flex;flex-direction:column;gap:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:15px;font-weight:700;">Patterns</div>
+          <button onClick="{{ closeDrawer }}" style="padding:6px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;">Close</button>
+        </div>
+        <sc-for list="{{ categories }}" as="cat" hint-placeholder-count="4">
+          <div>
+            <div style="font-size:12px;font-weight:700;letter-spacing:0.07em;text-transform:uppercase;color:#8890a3;margin-bottom:10px;">{{ cat.label }}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:10px;">
+              <sc-for list="{{ cat.patterns }}" as="pat" hint-placeholder-count="3">
+                <div onClick="{{ pat.onClickMobile }}" style="{{ pat.cardStyleMobile }}">
+                  <div style="{{ pat.thumbGridStyle }}">
+                    <sc-for list="{{ pat.thumbCells }}" as="tc" hint-placeholder-count="9">
+                      <div style="{{ tc.style }}"></div>
+                    </sc-for>
+                  </div>
+                  <div style="font-size:12px;font-weight:600;color:#3c4560;">{{ pat.name }}</div>
+                </div>
+              </sc-for>
+            </div>
+          </div>
+        </sc-for>
+      </div>
+    </sc-if>
+
+    <sc-if value="{{ statsDrawerOpen }}" hint-placeholder-val="{{ false }}">
+      <div onClick="{{ closeDrawer }}" style="position:fixed;inset:0;background:rgba(60,69,96,0.25);z-index:20;"></div>
+      <div style="position:fixed;left:0;right:0;bottom:0;max-height:75vh;overflow-y:auto;background:#e6e9f2;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px rgba(60,69,96,0.18);padding:16px;z-index:21;display:flex;flex-direction:column;gap:18px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:15px;font-weight:700;">Options</div>
+          <button onClick="{{ closeDrawer }}" style="padding:6px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;">Close</button>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px;color:#8890a3;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Speed</div>
+          <div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:#e6e9f2;box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;">
+            <button onClick="{{ setSpeedLow }}" style="{{ speedLowStyle }}">Low</button>
+            <button onClick="{{ setSpeedMedium }}" style="{{ speedMediumStyle }}">Medium</button>
+            <button onClick="{{ setSpeedHigh }}" style="{{ speedHighStyle }}">High</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px;color:#8890a3;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Board size</div>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <span style="font-size:12px;color:#7b8399;">W</span>
+            <input type="number" value="{{ widthStr }}" onChange="{{ onWidthChange }}" style="width:60px;padding:8px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:inset 2px 2px 4px #c3c8d1, inset -2px -2px 4px #ffffff;font-size:13px;" />
+            <span style="font-size:12px;color:#7b8399;">H</span>
+            <input type="number" value="{{ heightStr }}" onChange="{{ onHeightChange }}" style="width:60px;padding:8px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:inset 2px 2px 4px #c3c8d1, inset -2px -2px 4px #ffffff;font-size:13px;" />
+            <button onClick="{{ applyGridSize }}" style="padding:8px 14px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;">Apply</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <button onClick="{{ toggleGrid }}" style="{{ gridToggleStyle }}">{{ gridToggleLabel }}</button>
+          <button onClick="{{ clearBoard }}" style="padding:8px 14px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;">Clear</button>
+          <button onClick="{{ randomFill }}" style="padding:8px 14px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;">Random</button>
+        </div>
+
+        <div>
+          <div style="font-size:11.5px;color:#8890a3;margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em;">Language</div>
+          <div style="display:flex;gap:4px;padding:4px;border-radius:12px;background:#e6e9f2;box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;width:fit-content;">
+            <button onClick="{{ setLangEn }}" style="{{ langEnStyle }}">EN</button>
+            <button onClick="{{ setLangEs }}" style="{{ langEsStyle }}">ES</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:10px;">
+          <button onClick="{{ openExport }}" style="flex:1;padding:10px;border:none;border-radius:12px;background:#e6e9f2;box-shadow:5px 5px 10px #c3c8d1, -5px -5px 10px #ffffff;font-size:13px;font-weight:600;cursor:pointer;">Export</button>
+          <button onClick="{{ triggerImport }}" style="flex:1;padding:10px;border:none;border-radius:12px;background:#e6e9f2;box-shadow:5px 5px 10px #c3c8d1, -5px -5px 10px #ffffff;font-size:13px;font-weight:600;cursor:pointer;">Import</button>
+        </div>
+      </div>
+    </sc-if>
+  </sc-if>
+
+  <input type="file" ref="{{ fileInputRef }}" onChange="{{ handleImportFile }}" accept=".rle,.txt" style="display:none;" />
+
+  <sc-if value="{{ exportModalOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeExport }}" style="position:fixed;inset:0;background:rgba(60,69,96,0.35);z-index:30;display:flex;align-items:center;justify-content:center;padding:20px;">
+      <div onClick="{{ stopPropagation }}" style="width:min(520px,100%);background:#e6e9f2;border-radius:18px;box-shadow:10px 10px 22px #c3c8d1, -10px -10px 22px #ffffff;padding:20px;display:flex;flex-direction:column;gap:14px;">
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:15px;font-weight:700;">Export pattern (RLE)</div>
+          <button onClick="{{ closeExport }}" style="padding:6px 12px;border:none;border-radius:10px;background:#e6e9f2;box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;font-size:12px;font-weight:600;cursor:pointer;">Close</button>
+        </div>
+        <textarea readonly="{{ true }}" value="{{ exportText }}" style="width:100%;height:160px;padding:12px;border:none;border-radius:12px;background:#e6e9f2;box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;font-family:monospace;font-size:12px;color:#3c4560;resize:none;"></textarea>
+        <div style="font-size:11.5px;color:#8890a3;">Copy this text or wire it up to a file download in the real implementation.</div>
+      </div>
+    </div>
+  </sc-if>
+</div>
+
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{},&quot;accentColor&quot;:{&quot;editor&quot;:&quot;color&quot;,&quot;default&quot;:&quot;#10b981&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;#6c63ff&quot;,&quot;#3b82f6&quot;,&quot;#10b981&quot;,&quot;#f59e0b&quot;],&quot;section&quot;:&quot;Theme&quot;},&quot;defaultSpeed&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;default&quot;:&quot;medium&quot;,&quot;tsType&quot;:&quot;string&quot;,&quot;options&quot;:[&quot;low&quot;,&quot;medium&quot;,&quot;high&quot;],&quot;section&quot;:&quot;Behavior&quot;},&quot;defaultShowGrid&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Behavior&quot;}}">
+function parseGrid(rows) {
+  const cells = [];
+  let maxW = 0;
+  rows.forEach((row, y) => {
+    maxW = Math.max(maxW, row.length);
+    for (let x = 0; x < row.length; x++) if (row[x] === 'O') cells.push([x, y]);
+  });
+  return { cells, w: maxW, h: rows.length };
+}
+function mkPattern(id, name, rows) {
+  const g = parseGrid(rows);
+  return { id: id, name: name, cells: g.cells, w: g.w, h: g.h };
+}
+
+const PATTERN_CATEGORIES = [
+  { id: 'oscillators', label: 'Oscillators', patterns: [
+    mkPattern('blinker', 'Blinker', ['OOO']),
+    mkPattern('toad', 'Toad', ['.OOO', 'OOO.']),
+    mkPattern('beacon', 'Beacon', ['OO..', 'OO..', '..OO', '..OO']),
+    mkPattern('pulsar', 'Pulsar', [
+      '..OOO...OOO..', '.............', 'O....O.O....O', 'O....O.O....O',
+      'O....O.O....O', '..OOO...OOO..', '.............', '..OOO...OOO..',
+      'O....O.O....O', 'O....O.O....O', 'O....O.O....O', '.............',
+      '..OOO...OOO..'
+    ])
+  ]},
+  { id: 'spaceships', label: 'Spaceships', patterns: [
+    mkPattern('glider', 'Glider', ['.O.', '..O', 'OOO']),
+    mkPattern('lwss', 'LWSS', ['.OOOO', 'O...O', '....O', 'O..O.'])
+  ]},
+  { id: 'guns', label: 'Guns', patterns: [
+    mkPattern('gosper', 'Gosper Glider Gun', [
+      '........................O...........',
+      '......................O.O...........',
+      '............OO......OO............OO',
+      '...........O...O....OO............OO',
+      'OO........O.....O...OO..............',
+      'OO........O...O.OO....O.O...........',
+      '..........O.....O.......O...........',
+      '...........O...O....................',
+      '............OO......................'
+    ])
+  ]},
+  { id: 'methuselahs', label: 'Methuselahs', patterns: [
+    mkPattern('rpentomino', 'R-pentomino', ['.OO', 'OO.', '.O.']),
+    mkPattern('diehard', 'Diehard', ['......O.', 'OO......', '.O...OOO'])
+  ]}
+];
+
+class Component extends DCLogic {
+  state = {
+    rows: 50, cols: 50,
+    widthStr: '50', heightStr: '50',
+    alive: new Set(),
+    generation: 0,
+    playing: false,
+    speed: (this.props && this.props.defaultSpeed) || 'medium',
+    showGrid: (this.props && this.props.defaultShowGrid) !== undefined ? this.props.defaultShowGrid : true,
+    lang: 'en',
+    selectedPatternId: null,
+    isMobile: typeof window !== 'undefined' ? window.innerWidth < 900 : false,
+    mobileDrawer: null,
+    exportModalOpen: false,
+    exportText: ''
+  };
+  intervalId = null;
+  fileInputRef = React.createRef();
+
+  componentDidMount() {
+    this._resize = () => this.setState({ isMobile: window.innerWidth < 900 });
+    window.addEventListener('resize', this._resize);
+  }
+  componentWillUnmount() {
+    window.removeEventListener('resize', this._resize);
+    if (this.intervalId) clearInterval(this.intervalId);
+  }
+
+  key(x, y) { return x + ',' + y; }
+
+  findPattern(id) {
+    for (const cat of PATTERN_CATEGORIES) {
+      const p = cat.patterns.find(p => p.id === id);
+      if (p) return p;
+    }
+    return null;
+  }
+
+  toggleCell(x, y) {
+    if (this.state.selectedPatternId) { this.placePattern(this.state.selectedPatternId, x, y); return; }
+    const alive = new Set(this.state.alive);
+    const k = this.key(x, y);
+    if (alive.has(k)) alive.delete(k); else alive.add(k);
+    this.setState({ alive: alive });
+  }
+
+  placePattern(id, ox, oy) {
+    const pat = this.findPattern(id);
+    if (!pat) return;
+    const alive = new Set(this.state.alive);
+    pat.cells.forEach(([dx, dy]) => {
+      const x = ox + dx, y = oy + dy;
+      if (x >= 0 && x < this.state.cols && y >= 0 && y < this.state.rows) alive.add(this.key(x, y));
+    });
+    this.setState({ alive: alive, selectedPatternId: null, mobileDrawer: null });
+  }
+
+  selectPattern(id) {
+    this.setState(s => ({ selectedPatternId: s.selectedPatternId === id ? null : id }));
+  }
+  selectPatternMobile(id) {
+    this.setState({ selectedPatternId: id, mobileDrawer: null });
+  }
+
+  handleDragStart(id, e) { e.dataTransfer.setData('text/plain', id); }
+  handleDragOver(e) { e.preventDefault(); }
+  handleDrop(x, y, e) {
+    e.preventDefault();
+    const id = e.dataTransfer.getData('text/plain');
+    if (id) this.placePattern(id, x, y);
+  }
+
+  step() {
+    this.setState(s => {
+      const next = new Set();
+      const counts = new Map();
+      s.alive.forEach(k => {
+        const parts = k.split(',');
+        const x = Number(parts[0]), y = Number(parts[1]);
+        for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) {
+          if (dx === 0 && dy === 0) continue;
+          const nx = x + dx, ny = y + dy;
+          if (nx < 0 || ny < 0 || nx >= s.cols || ny >= s.rows) continue;
+          const nk = nx + ',' + ny;
+          counts.set(nk, (counts.get(nk) || 0) + 1);
+        }
+      });
+      counts.forEach((c, k) => { if (c === 3 || (c === 2 && s.alive.has(k))) next.add(k); });
+      return { alive: next, generation: s.generation + 1 };
+    });
+  }
+
+  togglePlay() {
+    if (this.state.playing) {
+      clearInterval(this.intervalId); this.intervalId = null;
+      this.setState({ playing: false });
+    } else {
+      const ms = this.state.speed === 'low' ? 900 : this.state.speed === 'high' ? 150 : 450;
+      this.intervalId = setInterval(() => this.step(), ms);
+      this.setState({ playing: true });
+    }
+  }
+
+  setSpeed(sp) {
+    this.setState({ speed: sp });
+    if (this.state.playing) {
+      clearInterval(this.intervalId);
+      const ms = sp === 'low' ? 900 : sp === 'high' ? 150 : 450;
+      this.intervalId = setInterval(() => this.step(), ms);
+    }
+  }
+
+  toggleGrid() { this.setState(s => ({ showGrid: !s.showGrid })); }
+  setLang(l) { this.setState({ lang: l }); }
+
+  applyGridSize() {
+    let w = parseInt(this.state.widthStr, 10);
+    let h = parseInt(this.state.heightStr, 10);
+    if (isNaN(w) || w < 5) w = 5; if (w > 150) w = 150;
+    if (isNaN(h) || h < 5) h = 5; if (h > 150) h = 150;
+    const alive = new Set();
+    this.state.alive.forEach(k => {
+      const parts = k.split(','); const x = Number(parts[0]), y = Number(parts[1]);
+      if (x < w && y < h) alive.add(k);
+    });
+    this.setState({ cols: w, rows: h, widthStr: String(w), heightStr: String(h), alive: alive });
+  }
+
+  clearBoard() { this.setState({ alive: new Set(), generation: 0 }); }
+  randomFill() {
+    const alive = new Set();
+    for (let y = 0; y < this.state.rows; y++) for (let x = 0; x < this.state.cols; x++) {
+      if (Math.random() < 0.18) alive.add(this.key(x, y));
+    }
+    this.setState({ alive: alive, generation: 0 });
+  }
+
+  openDrawer(name) { this.setState(s => ({ mobileDrawer: s.mobileDrawer === name ? null : name })); }
+  closeDrawer() { this.setState({ mobileDrawer: null }); }
+
+  buildExportText() {
+    const s = this.state;
+    if (s.alive.size === 0) return '#N Untitled\n#O Conway UI export\nx = 0, y = 0, rule = B3/S23\n!';
+    let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+    s.alive.forEach(k => {
+      const parts = k.split(','); const x = Number(parts[0]), y = Number(parts[1]);
+      if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y;
+    });
+    const w = maxX - minX + 1, h = maxY - minY + 1;
+    const lines = [];
+    for (let y = minY; y <= maxY; y++) {
+      let row = '';
+      for (let x = minX; x <= maxX; x++) row += s.alive.has(this.key(x, y)) ? 'o' : 'b';
+      lines.push(row);
+    }
+    let rleBody = '';
+    lines.forEach((row, i) => {
+      let j = 0;
+      while (j < row.length) {
+        const ch = row[j]; let cnt = 1;
+        while (row[j + cnt] === ch) cnt++;
+        rleBody += (cnt > 1 ? cnt : '') + ch; j += cnt;
+      }
+      rleBody += (i < lines.length - 1 ? '$' : '!');
+    });
+    return '#N Pattern\n#O Conway UI export\nx = ' + w + ', y = ' + h + ', rule = B3/S23\n' + rleBody;
+  }
+
+  openExport() { this.setState({ exportModalOpen: true, exportText: this.buildExportText() }); }
+  closeExport() { this.setState({ exportModalOpen: false }); }
+  triggerImport() { if (this.fileInputRef.current) this.fileInputRef.current.click(); }
+
+  handleImportFile(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => this.parseRLE(ev.target.result);
+    reader.readAsText(file);
+    e.target.value = '';
+  }
+
+  parseRLE(text) {
+    const lines = text.split('\n').filter(l => l.trim().length && !l.startsWith('#'));
+    let body = lines.filter(l => !l.trim().startsWith('x')).join('');
+    let x = 0, y = 0; const alive = new Set(); let numStr = '';
+    for (const ch of body) {
+      if (ch >= '0' && ch <= '9') { numStr += ch; continue; }
+      const n = numStr ? parseInt(numStr, 10) : 1; numStr = '';
+      if (ch === 'b') x += n;
+      else if (ch === 'o') { for (let i = 0; i < n; i++) { alive.add(this.key(x, y)); x++; } }
+      else if (ch === '$') { y += n; x = 0; }
+      else if (ch === '!') break;
+    }
+    this.setState(s => {
+      const clipped = new Set();
+      alive.forEach(k => {
+        const parts = k.split(','); const ax = Number(parts[0]), ay = Number(parts[1]);
+        if (ax < s.cols && ay < s.rows) clipped.add(k);
+      });
+      return { alive: clipped, generation: 0 };
+    });
+  }
+
+  thumbCellsFor(p, accent) {
+    const set = new Set(p.cells.map(([x, y]) => x + ',' + y));
+    const cells = [];
+    for (let y = 0; y < p.h; y++) for (let x = 0; x < p.w; x++) {
+      const alive = set.has(x + ',' + y);
+      cells.push({
+        key: x + '-' + y,
+        style: 'width:5px;height:5px;' + (alive ? 'background:' + accent + ';border-radius:1px;' : 'background:transparent;')
+      });
+    }
+    return cells;
+  }
+
+  renderVals() {
+    const s = this.state;
+    const accent = (this.props && this.props.accentColor) || '#6c63ff';
+    const cellSize = 20;
+    const cells = [];
+    for (let y = 0; y < s.rows; y++) {
+      for (let x = 0; x < s.cols; x++) {
+        const alive = s.alive.has(this.key(x, y));
+        const base = alive
+          ? 'background:' + accent + ';'
+          : 'background:#e6e9f2;';
+        const border = s.showGrid ? 'border:1px solid #d3d8e0;' : 'border:1px solid transparent;';
+        cells.push({
+          key: x + '-' + y,
+          style: 'width:' + cellSize + 'px;height:' + cellSize + 'px;box-sizing:border-box;cursor:pointer;' + border + base,
+          onClick: () => this.toggleCell(x, y),
+          onDragOver: (e) => this.handleDragOver(e),
+          onDrop: (e) => this.handleDrop(x, y, e)
+        });
+      }
+    }
+
+    const categories = PATTERN_CATEGORIES.map(cat => ({
+      id: cat.id, label: cat.label,
+      patterns: cat.patterns.map(p => {
+        const selected = s.selectedPatternId === p.id;
+        return {
+          id: p.id, name: p.name,
+          cardStyle: 'display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:10px;border-radius:14px;cursor:grab;overflow:hidden;background:#e6e9f2;' +
+            (selected ? 'box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;border:1.5px solid ' + accent + ';' : 'box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;border:1.5px solid transparent;'),
+          cardStyleMobile: 'display:flex;flex-direction:column;align-items:center;gap:8px;padding:10px;border-radius:14px;width:88px;background:#e6e9f2;' +
+            (selected ? 'box-shadow:inset 3px 3px 6px #c3c8d1, inset -3px -3px 6px #ffffff;border:1.5px solid ' + accent + ';' : 'box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;border:1.5px solid transparent;'),
+          thumbGridStyle: 'display:grid;grid-template-columns:repeat(' + p.w + ',5px);gap:1px;flex-shrink:0;',
+          onClick: () => this.selectPattern(p.id),
+          onClickMobile: () => this.selectPatternMobile(p.id),
+          onDragStart: (e) => this.handleDragStart(p.id, e),
+          thumbCells: this.thumbCellsFor(p, accent)
+        };
+      })
+    }));
+
+    return {
+      generation: s.generation,
+      population: s.alive.size,
+      playing: s.playing,
+      playLabel: s.playing ? 'Pause' : 'Play',
+      isDesktop: !s.isMobile,
+      isMobile: s.isMobile,
+      patternsDrawerOpen: s.isMobile && s.mobileDrawer === 'patterns',
+      statsDrawerOpen: s.isMobile && s.mobileDrawer === 'stats',
+      widthStr: s.widthStr,
+      heightStr: s.heightStr,
+      cells: cells,
+      categories: categories,
+      exportModalOpen: s.exportModalOpen,
+      exportText: s.exportText,
+      boardGridStyle: 'display:grid;grid-template-columns:repeat(' + s.cols + ',20px);grid-auto-rows:20px;border-radius:16px;background:#dde2ea;padding:8px;box-shadow:inset 6px 6px 12px #c3c8d1, inset -6px -6px 12px #ffffff;',
+      playButtonStyle: 'padding:9px 18px;border:none;border-radius:12px;font-size:13px;font-weight:700;cursor:pointer;color:#ffffff;background:' + accent + ';box-shadow:5px 5px 10px #c3c8d1, -5px -5px 10px #ffffff;',
+      playButtonStyleMobile: 'padding:8px 14px;border:none;border-radius:10px;font-size:12px;font-weight:700;cursor:pointer;color:#ffffff;background:' + accent + ';box-shadow:4px 4px 8px #c3c8d1, -4px -4px 8px #ffffff;',
+      speedLowStyle: this.segStyle(s.speed === 'low', accent),
+      speedMediumStyle: this.segStyle(s.speed === 'medium', accent),
+      speedHighStyle: this.segStyle(s.speed === 'high', accent),
+      langEnStyle: this.segStyle(s.lang === 'en', accent),
+      langEsStyle: this.segStyle(s.lang === 'es', accent),
+      gridToggleStyle: 'padding:9px 16px;border:none;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;color:#3c4560;background:#e6e9f2;box-shadow:5px 5px 10px #c3c8d1, -5px -5px 10px #ffffff;',
+      gridToggleLabel: s.showGrid ? 'Hide grid' : 'Show grid',
+      togglePlay: () => this.togglePlay(),
+      step: () => this.step(),
+      setSpeedLow: () => this.setSpeed('low'),
+      setSpeedMedium: () => this.setSpeed('medium'),
+      setSpeedHigh: () => this.setSpeed('high'),
+      toggleGrid: () => this.toggleGrid(),
+      setLangEn: () => this.setLang('en'),
+      setLangEs: () => this.setLang('es'),
+      onWidthChange: (e) => this.setState({ widthStr: e.target.value }),
+      onHeightChange: (e) => this.setState({ heightStr: e.target.value }),
+      applyGridSize: () => this.applyGridSize(),
+      clearBoard: () => this.clearBoard(),
+      randomFill: () => this.randomFill(),
+      openDrawerPatterns: () => this.openDrawer('patterns'),
+      openDrawerStats: () => this.openDrawer('stats'),
+      closeDrawer: () => this.closeDrawer(),
+      openExport: () => this.openExport(),
+      closeExport: () => this.closeExport(),
+      stopPropagation: (e) => e.stopPropagation(),
+      triggerImport: () => this.triggerImport(),
+      handleImportFile: (e) => this.handleImportFile(e),
+      fileInputRef: this.fileInputRef
+    };
+  }
+
+  segStyle(active, accent) {
+    return 'padding:8px 14px;border:none;border-radius:9px;font-size:12.5px;font-weight:600;cursor:pointer;' +
+      (active ? 'color:#ffffff;background:' + accent + ';' : 'color:#3c4560;background:transparent;');
+  }
+}
+
+</script>
+</body>
+</html>

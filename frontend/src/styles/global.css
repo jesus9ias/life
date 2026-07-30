@@ -1,0 +1,26 @@
+@import './tokens.css';
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-family);
+  /* The board scrolls inside its own container, never the page (main spec §14). */
+  overflow: hidden;
+}
+
+button {
+  font-family: inherit;
+}

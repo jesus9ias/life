@@ -1,0 +1,8 @@
+{
+  "id": "hwss",
+  "category": "spaceships",
+  "rle": "x = 7, y = 5, rule = B3/S23\n3b2o$bo4bo$o$o5bo$6o!",
+  "width": 7,
+  "height": 5,
+  "order": 4
+}

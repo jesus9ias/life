@@ -1,0 +1,8 @@
+{
+  "id": "toad",
+  "category": "oscillators",
+  "rle": "x = 4, y = 2, rule = B3/S23\nb3o$3o!",
+  "width": 4,
+  "height": 2,
+  "order": 2
+}

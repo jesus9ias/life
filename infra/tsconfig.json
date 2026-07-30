@@ -1,0 +1,36 @@
+{
+  "compilerOptions": {
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "types": ["node"],
+
+    "strict": true,
+    "noImplicitOverride": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedIndexedAccess": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+
+    // `exactOptionalPropertyTypes` is deliberately OFF. aws-cdk-lib's own
+    // classes are not assignable to its own interfaces under that flag
+    // (`Bucket.isWebsite: boolean | undefined` vs `IBucket.isWebsite?: boolean`),
+    // so enabling it would require a type assertion at every CDK boundary —
+    // strictly worse than not having the flag, since casts hide real errors too.
+    // Everything else in `strict` stays on.
+
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+
+    "noEmit": true
+  },
+  "include": ["bin/**/*.ts", "src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"],
+  "exclude": ["node_modules", "cdk.out"]
+}

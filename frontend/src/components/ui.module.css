@@ -1,0 +1,175 @@
+/*
+ * Shared neumorphic primitives, extracted from the design handoff bundle.
+ *
+ * The bundle repeats the same handful of treatments inline on every element;
+ * here each exists once. Components compose these rather than restating a
+ * shadow or a radius.
+ */
+
+/*
+ * Interaction states, shared by every control below.
+ *
+ * The neumorphic language expresses press as a change of depth rather than of
+ * colour: raised at rest, flat-to-inset while held. Hover lifts slightly.
+ */
+.button,
+.buttonSmall,
+.buttonPrimary,
+.segment {
+  transition:
+    box-shadow 120ms ease,
+    transform 120ms ease;
+}
+
+.button:active,
+.buttonSmall:active,
+.buttonPrimary:active {
+  box-shadow: var(--inset-sm);
+  /* A single pixel down. Any more and the label visibly jumps. */
+  transform: translateY(1px);
+}
+
+.button:focus-visible,
+.buttonSmall:focus-visible,
+.buttonPrimary:focus-visible,
+.segment:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/*
+ * A disabled control keeps its shape and loses its affordance: no shadow to
+ * press, no pointer. Fading it further would drop it below a readable
+ * contrast, and Step spends a lot of time disabled while the board plays.
+ */
+.button:disabled,
+.buttonSmall:disabled,
+.buttonPrimary:disabled {
+  box-shadow: var(--inset-sm);
+  color: var(--text-muted);
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* A raised, pressable surface. The default control. */
+.button {
+  padding: 9px 16px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--raised);
+  font-size: var(--font-lg);
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.button:hover:not(:disabled),
+.buttonSmall:hover:not(:disabled),
+.buttonPrimary:hover:not(:disabled) {
+  filter: brightness(1.02);
+}
+
+/* The smaller variant, used for secondary actions sitting next to inputs. */
+.buttonSmall {
+  padding: 8px 12px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--raised-sm);
+  font-size: var(--font-base);
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+/* The one filled control on the page: play/pause. */
+.buttonPrimary {
+  padding: 9px 18px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--accent);
+  box-shadow: var(--raised);
+  font-size: var(--font-lg);
+  font-weight: 700;
+  color: var(--accent-contrast);
+  cursor: pointer;
+}
+
+/* A recessed, non-interactive readout. */
+.readout {
+  padding: 8px 14px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--inset);
+  font-size: var(--font-lg);
+  white-space: nowrap;
+}
+
+.readoutValue {
+  font-weight: 700;
+  margin-left: 6px;
+}
+
+/* A recessed track holding mutually exclusive options. */
+.segmented {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--inset);
+}
+
+.segment {
+  padding: 8px 14px;
+  border: none;
+  border-radius: var(--radius-xs);
+  background: transparent;
+  font-size: var(--font-md);
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.segmentActive {
+  background: var(--accent);
+  color: var(--accent-contrast);
+}
+
+/* A recessed text or number field. */
+.input {
+  width: 52px;
+  padding: 7px 8px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  box-shadow: var(--inset-sm);
+  font-size: var(--font-lg);
+  font-family: inherit;
+  color: var(--text);
+}
+
+/* An out-of-range draft value. The accent doubles as the warning colour: the
+   palette has no red, and inventing one for a single state would be the first
+   colour in the app that the design bundle does not contain. */
+.inputInvalid {
+  box-shadow:
+    var(--inset-sm),
+    0 0 0 1.5px var(--accent);
+}
+
+.fieldLabel {
+  font-size: var(--font-base);
+  color: var(--text-label);
+}
+
+/* A small uppercase heading above a group. */
+.groupHeading {
+  font-size: var(--font-base);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  margin-bottom: 10px;
+}

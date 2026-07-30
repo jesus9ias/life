@@ -1,0 +1,8 @@
+{
+  "id": "glider",
+  "category": "spaceships",
+  "rle": "x = 3, y = 3, rule = B3/S23\nbo$2bo$3o!",
+  "width": 3,
+  "height": 3,
+  "order": 1
+}

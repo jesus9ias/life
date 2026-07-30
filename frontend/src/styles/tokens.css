@@ -1,0 +1,79 @@
+/*
+ * Design tokens, extracted from the handoff bundle at
+ * `frontend/design/Conway Game of Life.dc.html`.
+ *
+ * This file is the single place the bundle's literal values live for styling.
+ * No component may repeat a hex value, a shadow, or a radius — components
+ * reference these variables (root CLAUDE.md, "No magic values").
+ *
+ * The three values the canvas renderer needs are mirrored in
+ * `src/config/tokens.ts`, because a canvas draws with JS strings, not CSS
+ * variables. Those two files must be changed together; the mirror is annotated.
+ *
+ * The visual language is neumorphic: one background colour throughout, with
+ * depth expressed entirely through paired light and dark shadows. That is why
+ * there is a single `--surface` rather than a palette of greys.
+ */
+
+:root {
+  /* Surfaces */
+  --surface: #e6e9f2;
+  --surface-well: #dde2ea;
+
+  /* Text */
+  --text: #3c4560;
+  --text-muted: #8890a3;
+  --text-label: #7b8399;
+
+  /* Lines */
+  --grid-line: #d3d8e0;
+
+  /* Accent — live cells, active segmented-control items, the play button */
+  --accent: #10b981;
+  --accent-contrast: #ffffff;
+
+  /* Neumorphic shadow colours */
+  --shadow-dark: #c3c8d1;
+  --shadow-light: #ffffff;
+
+  /* Neumorphic elevations */
+  --raised: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+  --raised-sm: 4px 4px 8px var(--shadow-dark), -4px -4px 8px var(--shadow-light);
+  --raised-modal: 10px 10px 22px var(--shadow-dark), -10px -10px 22px var(--shadow-light);
+  --inset: inset 3px 3px 6px var(--shadow-dark), inset -3px -3px 6px var(--shadow-light);
+  --inset-sm: inset 2px 2px 4px var(--shadow-dark), inset -2px -2px 4px var(--shadow-light);
+  --inset-lg: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
+
+  /* Ambient shadows — these are not neumorphic, they separate whole regions */
+  --shadow-topbar: 0 2px 10px rgba(60, 69, 96, 0.06);
+  --shadow-sidebar: 2px 0 10px rgba(60, 69, 96, 0.04);
+  --shadow-drawer: 0 -8px 24px rgba(60, 69, 96, 0.18);
+
+  /* Overlays */
+  --overlay-drawer: rgba(60, 69, 96, 0.25);
+  --overlay-modal: rgba(60, 69, 96, 0.35);
+
+  /* Radii */
+  --radius-xs: 9px;
+  --radius-sm: 10px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 18px;
+  --radius-3xl: 20px;
+
+  /* Type scale */
+  --font-xs: 11px;
+  --font-sm: 11.5px;
+  --font-base: 12px;
+  --font-md: 12.5px;
+  --font-lg: 13px;
+  --font-xl: 15px;
+  --font-2xl: 17px;
+
+  --font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+
+  /* Layout */
+  --sidebar-width: 260px;
+}

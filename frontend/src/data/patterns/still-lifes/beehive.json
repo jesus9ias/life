@@ -1,0 +1,8 @@
+{
+  "id": "beehive",
+  "category": "still-lifes",
+  "rle": "x = 4, y = 3, rule = B3/S23\nb2o$o2bo$b2o!",
+  "width": 4,
+  "height": 3,
+  "order": 2
+}

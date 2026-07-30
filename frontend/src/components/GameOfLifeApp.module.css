@@ -1,0 +1,174 @@
+.app {
+  height: 100vh;
+  width: 100vw;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.topBar {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px 20px;
+  background: var(--surface);
+  box-shadow: var(--shadow-topbar);
+  /* Above the board so the board's scroll never overlaps the controls. */
+  position: relative;
+  z-index: 5;
+}
+
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.title {
+  font-size: var(--font-2xl);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+}
+
+.titleActions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.body {
+  flex: 1;
+  display: flex;
+  overflow: hidden;
+}
+
+/* The catalog's desktop home. */
+.sidebar {
+  width: var(--sidebar-width);
+  flex-shrink: 0;
+  overflow-y: auto;
+  padding: 18px 16px;
+  background: var(--surface);
+  box-shadow: var(--shadow-sidebar);
+}
+
+/* ---------------------------------------------------------------------------
+ * Mobile
+ *
+ * The top bar compacts to a single row of the controls worth reaching without
+ * opening anything — counters and transport — and everything else moves into
+ * two bottom drawers, per the design bundle.
+ * ------------------------------------------------------------------------ */
+
+.mobileBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--surface);
+  box-shadow: var(--shadow-topbar);
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 5;
+}
+
+.mobileBarSpacer {
+  margin-left: auto;
+  display: flex;
+  gap: 8px;
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-drawer);
+  z-index: 20;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  animation: fade 160ms ease;
+}
+
+.drawer {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  max-height: 75vh;
+  overflow-y: auto;
+  background: var(--surface);
+  border-radius: var(--radius-3xl) var(--radius-3xl) 0 0;
+  box-shadow: var(--shadow-drawer);
+  padding: 16px;
+  z-index: 21;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  animation: rise 200ms ease;
+}
+
+.drawerHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawerTitle {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  margin: 0;
+}
+
+.drawerSection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.drawerSectionLabel {
+  font-size: var(--font-sm);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+/* Import and export sit side by side and share the width. */
+.drawerActions {
+  display: flex;
+  gap: 10px;
+}
+
+.drawerActions > button {
+  flex: 1;
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Respect a stated preference for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .drawer,
+  .scrim {
+    animation: none;
+  }
+}

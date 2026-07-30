@@ -1,0 +1,88 @@
+/*
+ * Dialogs, following the design bundle's export modal — the template every
+ * dialog in the app is built from.
+ */
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: var(--overlay-modal);
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.dialog {
+  width: min(520px, 100%);
+  background: var(--surface);
+  border-radius: var(--radius-2xl);
+  box-shadow: var(--raised-modal);
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: var(--font-xl);
+  font-weight: 700;
+  margin: 0;
+}
+
+.textarea {
+  width: 100%;
+  height: 160px;
+  padding: 12px;
+  border: none;
+  border-radius: var(--radius-md);
+  background: var(--surface);
+  box-shadow: var(--inset);
+  font-family: var(--font-mono);
+  font-size: var(--font-base);
+  color: var(--text);
+  resize: none;
+}
+
+.hint {
+  font-size: var(--font-sm);
+  color: var(--text-muted);
+  margin: 0;
+}
+
+.error {
+  font-size: var(--font-base);
+  color: var(--text);
+  background: var(--surface);
+  box-shadow: var(--inset-sm);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  margin: 0;
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/*
+ * The conflict dialog stacks its three choices rather than putting them in a
+ * row: they are not equivalent, and a row invites clicking whichever is
+ * nearest. Resize first, cancel last.
+ */
+.choices {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}

@@ -1,0 +1,8 @@
+{
+  "id": "boat",
+  "category": "still-lifes",
+  "rle": "x = 3, y = 3, rule = B3/S23\n2o$obo$bo!",
+  "width": 3,
+  "height": 3,
+  "order": 4
+}

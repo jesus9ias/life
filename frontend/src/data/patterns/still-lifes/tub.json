@@ -1,0 +1,8 @@
+{
+  "id": "tub",
+  "category": "still-lifes",
+  "rle": "x = 3, y = 3, rule = B3/S23\nbo$obo$bo!",
+  "width": 3,
+  "height": 3,
+  "order": 5
+}

@@ -1,0 +1,8 @@
+{
+  "id": "block",
+  "category": "still-lifes",
+  "rle": "x = 2, y = 2, rule = B3/S23\n2o$2o!",
+  "width": 2,
+  "height": 2,
+  "order": 1
+}

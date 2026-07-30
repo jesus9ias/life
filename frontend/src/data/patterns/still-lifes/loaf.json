@@ -1,0 +1,8 @@
+{
+  "id": "loaf",
+  "category": "still-lifes",
+  "rle": "x = 4, y = 4, rule = B3/S23\nb2o$o2bo$bobo$2bo!",
+  "width": 4,
+  "height": 4,
+  "order": 3
+}

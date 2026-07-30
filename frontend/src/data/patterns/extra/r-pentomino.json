@@ -1,0 +1,8 @@
+{
+  "id": "r-pentomino",
+  "category": "extra",
+  "rle": "x = 3, y = 3, rule = B3/S23\nb2o$2o$bo!",
+  "width": 3,
+  "height": 3,
+  "order": 1
+}

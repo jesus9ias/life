@@ -1,0 +1,8 @@
+{
+  "id": "pentadecathlon",
+  "category": "oscillators",
+  "rle": "x = 10, y = 3, rule = B3/S23\n2bo4bo$2ob4ob2o$2bo4bo!",
+  "width": 10,
+  "height": 3,
+  "order": 5
+}

@@ -1,0 +1,8 @@
+{
+  "id": "beacon",
+  "category": "oscillators",
+  "rle": "x = 4, y = 4, rule = B3/S23\n2o$2o$2b2o$2b2o!",
+  "width": 4,
+  "height": 4,
+  "order": 3
+}

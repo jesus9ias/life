@@ -1,0 +1,8 @@
+{
+  "id": "pulsar",
+  "category": "oscillators",
+  "rle": "x = 13, y = 13, rule = B3/S23\n2b3o3b3o$$o4bobo4bo$o4bobo4bo$o4bobo4bo$2b3o3b3o$$2b3o3b3o$o4bobo4bo$o4bobo4bo$o4bobo4bo$$2b3o3b3o!",
+  "width": 13,
+  "height": 13,
+  "order": 4
+}

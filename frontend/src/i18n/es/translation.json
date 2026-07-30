@@ -1,0 +1,96 @@
+{
+  "app": {
+    "title": "El juego de la vida de Conway"
+  },
+  "controls": {
+    "generation": "Generación",
+    "generationShort": "Gen",
+    "population": "Población",
+    "populationShort": "Pob",
+    "play": "Reproducir",
+    "pause": "Pausar",
+    "step": "Paso",
+    "speed": "Velocidad",
+    "speedSlow": "Lenta",
+    "speedMedium": "Media",
+    "speedFast": "Rápida",
+    "showGrid": "Mostrar cuadrícula",
+    "hideGrid": "Ocultar cuadrícula",
+    "clear": "Limpiar",
+    "random": "Aleatorio"
+  },
+  "board": {
+    "size": "Tamaño del tablero",
+    "width": "An",
+    "height": "Al",
+    "widthLabel": "Ancho en celdas",
+    "heightLabel": "Alto en celdas",
+    "apply": "Aplicar",
+    "canvasLabel": "Tablero del juego de la vida"
+  },
+  "catalog": {
+    "title": "Patrones",
+    "still-lifes": "Vidas estáticas",
+    "oscillators": "Osciladores",
+    "spaceships": "Naves",
+    "extra": "Extra"
+  },
+  "patterns": {
+    "block": { "name": "Bloque" },
+    "beehive": { "name": "Colmena" },
+    "loaf": { "name": "Hogaza" },
+    "boat": { "name": "Barco" },
+    "tub": { "name": "Bañera" },
+    "blinker": { "name": "Intermitente" },
+    "toad": { "name": "Sapo" },
+    "beacon": { "name": "Baliza" },
+    "pulsar": { "name": "Púlsar" },
+    "pentadecathlon": { "name": "Pentadecatlón" },
+    "glider": { "name": "Planeador" },
+    "lwss": { "name": "Nave ligera (LWSS)" },
+    "mwss": { "name": "Nave media (MWSS)" },
+    "hwss": { "name": "Nave pesada (HWSS)" },
+    "r-pentomino": { "name": "R-pentominó" },
+    "gosper-glider-gun": { "name": "Cañón de planeadores de Gosper" }
+  },
+  "importExport": {
+    "import": "Importar",
+    "export": "Exportar",
+    "close": "Cerrar",
+    "cancel": "Cancelar",
+    "exportTitle": "Exportar tablero (RLE)",
+    "exportHint": "Copia este texto para conservar el tablero. Al cerrar la pestaña se pierde lo que no hayas exportado.",
+    "copy": "Copiar",
+    "copied": "Copiado",
+    "importTitle": "Importar tablero (RLE)",
+    "importHint": "Pega un patrón en formato RLE. Reemplazará el tablero actual.",
+    "importPlaceholder": "x = 3, y = 3, rule = B3/S23\nbo$2bo$3o!",
+    "importError": "No se pudo leer el RLE",
+    "rleError": {
+      "empty": "No has pegado nada.",
+      "no-header": "Falta la línea de cabecera. Debe empezar por algo como «x = 3, y = 3».",
+      "missing-width": "La cabecera no indica el ancho («x»).",
+      "missing-height": "La cabecera no indica el alto («y»).",
+      "invalid-width": "El ancho «{{value}}» no es un número entero válido.",
+      "invalid-height": "El alto «{{value}}» no es un número entero válido.",
+      "unsupported-rule": "La regla «{{rule}}» no está soportada. Este simulador solo implementa {{supported}}.",
+      "width-overrun": "La fila {{row}} se pasa del ancho declarado de {{width}} celdas.",
+      "height-overrun": "El patrón tiene más filas de las {{height}} que declara.",
+      "unexpected-character": "El patrón contiene un carácter inesperado: «{{character}}»."
+    },
+    "conflictTitle": "El patrón no cabe en el tablero",
+    "conflictBody": "El patrón mide {{importCols}}×{{importRows}} celdas y el tablero actual mide {{boardCols}}×{{boardRows}}.",
+    "conflictResize": "Ampliar el tablero",
+    "conflictCrop": "Importar solo lo que cabe",
+    "conflictCancel": "Cancelar la importación"
+  },
+  "language": {
+    "label": "Idioma"
+  },
+  "mobile": {
+    "patterns": "Patrones",
+    "options": "Opciones",
+    "close": "Cerrar",
+    "dismiss": "Cerrar el panel"
+  }
+}

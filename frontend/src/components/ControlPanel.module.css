@@ -1,0 +1,16 @@
+.panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.readouts {
+  display: flex;
+  gap: 10px;
+}
+
+.transport {
+  display: flex;
+  gap: 10px;
+}

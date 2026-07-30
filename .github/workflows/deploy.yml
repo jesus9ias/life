@@ -1,0 +1,165 @@
+name: Deploy frontend
+
+# Builds the Astro frontend, syncs the static output to the site's S3 bucket,
+# and triggers a full CloudFront invalidation.
+#
+# This workflow is the only component that knows both subprojects. `infra/`
+# creates empty infrastructure and never publishes; `frontend/` produces a build
+# and has no idea where it is hosted. The join happens here (spec.md §3).
+#
+# ---------------------------------------------------------------------------
+# Auth: IAM user access keys, scoped to this project's bucket and distribution
+# (infra/spec.md §5.1). The user and its keys are a prerequisite that the CDK
+# stack deliberately does NOT create — configure them before the first run.
+#
+# OIDC federation is a candidate for a later iteration.
+#
+# Required repository secrets:
+#   AWS_ACCESS_KEY_ID           from the hand-created IAM user
+#   AWS_SECRET_ACCESS_KEY       ditto
+#   AWS_REGION                  the region LifeHostingStack was deployed to
+#   S3_BUCKET_NAME              stack output `SiteBucketName`
+#   CLOUDFRONT_DISTRIBUTION_ID  stack output `SiteDistributionId`
+#
+# The last two are copied by hand after `cdk deploy`. Recreating either resource
+# means updating the secret — nothing warns you, publishing just starts writing
+# somewhere that no longer serves the site (infra/spec.md §7).
+# ---------------------------------------------------------------------------
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Preview only: both S3 syncs run with --dryrun and the CloudFront invalidation is skipped."
+        type: boolean
+        default: true
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/deploy.yml"
+
+# Never run two deploys against the same environment at once. Not cancelling in
+# progress: a half-finished sync leaves the bucket in a state where the HTML and
+# the assets it references disagree.
+concurrency:
+  group: deploy-frontend
+  cancel-in-progress: false
+
+# Least privilege: repo checkout only. No `id-token`, which would only be needed
+# for OIDC federation.
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Directory Astro emits content-hashed assets into. Everything here is safe to
+  # cache forever, because a changed file gets a different name. Everything
+  # outside it is not.
+  #
+  # This is the frontend's build convention, and it is knowledge that lives in
+  # this workflow on purpose — infra/spec.md §7 keeps it out of the CDK stack.
+  FINGERPRINTED_DIR: _astro
+
+jobs:
+  deploy:
+    name: Build & publish
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Resolve dry-run flag
+        id: mode
+        # workflow_dispatch honours the input; a push always deploys for real.
+        run: echo "dry_run=${{ github.event_name == 'workflow_dispatch' && inputs.dry_run || 'false' }}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      # A deploy gate, not a report. Publishing a build whose tests fail means
+      # finding out from the live site.
+      - name: Test
+        working-directory: frontend
+        run: npm test
+
+      - name: Typecheck
+        working-directory: frontend
+        run: npm run typecheck
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build
+
+      - name: Configure AWS credentials (access keys)
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ secrets.AWS_REGION }}
+
+      # ---------------------------------------------------------------------
+      # Two passes, deliberately.
+      #
+      # The distribution's cache policy has a default TTL of zero and lets each
+      # object's own Cache-Control decide its lifetime (infra/spec.md §6). A
+      # single plain `aws s3 sync` uploads everything with no Cache-Control at
+      # all, which is not broken — it is worse than broken to notice, because
+      # the site works perfectly while CloudFront revalidates every file on
+      # every request and caches nothing.
+      #
+      # Order matters: assets first and additively, HTML second.
+      # ---------------------------------------------------------------------
+
+      - name: Upload fingerprinted assets (cached for a year)
+        run: |
+          aws s3 sync frontend/dist "s3://${{ secrets.S3_BUCKET_NAME }}" \
+            --exclude "*" \
+            --include "${FINGERPRINTED_DIR}/*" \
+            --cache-control "public,max-age=31536000,immutable" \
+            ${{ steps.mode.outputs.dry_run == 'true' && '--dryrun' || '' }}
+
+      # No `--delete` above, on purpose. Removing the previous build's assets in
+      # the same run would 404 anyone whose browser is still holding the old
+      # HTML and has yet to fetch its scripts. They accumulate instead; if that
+      # ever becomes worth reclaiming, an S3 lifecycle rule on this prefix is
+      # the fix, not a `--delete` here.
+
+      - name: Upload everything else (always revalidated)
+        run: |
+          aws s3 sync frontend/dist "s3://${{ secrets.S3_BUCKET_NAME }}" \
+            --exclude "${FINGERPRINTED_DIR}/*" \
+            --delete \
+            --cache-control "no-cache" \
+            ${{ steps.mode.outputs.dry_run == 'true' && '--dryrun' || '' }}
+
+      - name: Invalidate CloudFront distribution
+        if: steps.mode.outputs.dry_run != 'true'
+        run: |
+          aws cloudfront create-invalidation \
+            --distribution-id "${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}" \
+            --paths "/*"
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo "### Deploy frontend"
+            echo ""
+            echo "- Mode: ${{ steps.mode.outputs.dry_run == 'true' && 'DRY RUN (no changes applied)' || 'LIVE deploy' }}"
+            echo "- Bucket: \`${{ secrets.S3_BUCKET_NAME }}\`"
+            echo "- Distribution: \`${{ secrets.CLOUDFRONT_DISTRIBUTION_ID }}\`"
+            echo "- Commit: \`${{ github.sha }}\`"
+          } >> "$GITHUB_STEP_SUMMARY"

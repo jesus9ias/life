@@ -1,0 +1,56 @@
+/*
+ * The board's scroll container and well.
+ *
+ * The canvas is `columns × CELL_SIZE_PX` wide and `rows × CELL_SIZE_PX` tall
+ * (main spec §7). When that exceeds the viewport the viewport scrolls on X
+ * and/or Y — the controls sit outside it and stay reachable (main spec §14).
+ */
+
+.viewport {
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 28px;
+}
+
+.well {
+  border-radius: var(--radius-xl);
+  background: var(--surface-well);
+  padding: 8px;
+  box-shadow: var(--inset-lg);
+  /* Never shrink to fit: the canvas keeps its true pixel size and the viewport
+     scrolls instead, so a click's pixel coordinates map to cells exactly. */
+  flex-shrink: 0;
+}
+
+/*
+ * Two stacked layers: cells below, grid overlay above. The container takes its
+ * size from the cell canvas in normal flow, so nothing has to be sized twice.
+ */
+.layers {
+  position: relative;
+  line-height: 0;
+}
+
+.cells {
+  display: block;
+  border-radius: var(--radius-sm);
+  /* Drawing is always active — there is no separate draw mode (main spec §7). */
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  /* Lets pointer events fall through to the cell layer underneath. */
+  pointer-events: none;
+}
+
+@media (max-width: 899px) {
+  .viewport {
+    padding: 16px;
+  }
+}

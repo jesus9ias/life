@@ -1,0 +1,96 @@
+{
+  "app": {
+    "title": "Conway's Game of Life"
+  },
+  "controls": {
+    "generation": "Generation",
+    "generationShort": "Gen",
+    "population": "Population",
+    "populationShort": "Pop",
+    "play": "Play",
+    "pause": "Pause",
+    "step": "Step",
+    "speed": "Speed",
+    "speedSlow": "Slow",
+    "speedMedium": "Medium",
+    "speedFast": "Fast",
+    "showGrid": "Show grid",
+    "hideGrid": "Hide grid",
+    "clear": "Clear",
+    "random": "Random"
+  },
+  "board": {
+    "size": "Board size",
+    "width": "W",
+    "height": "H",
+    "widthLabel": "Width in cells",
+    "heightLabel": "Height in cells",
+    "apply": "Apply",
+    "canvasLabel": "Game of Life board"
+  },
+  "catalog": {
+    "title": "Patterns",
+    "still-lifes": "Still lifes",
+    "oscillators": "Oscillators",
+    "spaceships": "Spaceships",
+    "extra": "Extra"
+  },
+  "patterns": {
+    "block": { "name": "Block" },
+    "beehive": { "name": "Beehive" },
+    "loaf": { "name": "Loaf" },
+    "boat": { "name": "Boat" },
+    "tub": { "name": "Tub" },
+    "blinker": { "name": "Blinker" },
+    "toad": { "name": "Toad" },
+    "beacon": { "name": "Beacon" },
+    "pulsar": { "name": "Pulsar" },
+    "pentadecathlon": { "name": "Pentadecathlon" },
+    "glider": { "name": "Glider" },
+    "lwss": { "name": "Lightweight spaceship (LWSS)" },
+    "mwss": { "name": "Middleweight spaceship (MWSS)" },
+    "hwss": { "name": "Heavyweight spaceship (HWSS)" },
+    "r-pentomino": { "name": "R-pentomino" },
+    "gosper-glider-gun": { "name": "Gosper glider gun" }
+  },
+  "importExport": {
+    "import": "Import",
+    "export": "Export",
+    "close": "Close",
+    "cancel": "Cancel",
+    "exportTitle": "Export board (RLE)",
+    "exportHint": "Copy this text to keep the board. Anything you have not exported is lost when the tab closes.",
+    "copy": "Copy",
+    "copied": "Copied",
+    "importTitle": "Import board (RLE)",
+    "importHint": "Paste a pattern in RLE format. It replaces the current board.",
+    "importPlaceholder": "x = 3, y = 3, rule = B3/S23\nbo$2bo$3o!",
+    "importError": "Could not read the RLE",
+    "rleError": {
+      "empty": "You have not pasted anything.",
+      "no-header": "The header line is missing. It should start with something like \"x = 3, y = 3\".",
+      "missing-width": "The header does not give a width (\"x\").",
+      "missing-height": "The header does not give a height (\"y\").",
+      "invalid-width": "The width \"{{value}}\" is not a valid whole number.",
+      "invalid-height": "The height \"{{value}}\" is not a valid whole number.",
+      "unsupported-rule": "The rule \"{{rule}}\" is not supported. This simulator implements only {{supported}}.",
+      "width-overrun": "Row {{row}} runs past the declared width of {{width}} cells.",
+      "height-overrun": "The pattern has more rows than the {{height}} it declares.",
+      "unexpected-character": "The pattern contains an unexpected character: \"{{character}}\"."
+    },
+    "conflictTitle": "The pattern does not fit the board",
+    "conflictBody": "The pattern is {{importCols}}×{{importRows}} cells and the board is {{boardCols}}×{{boardRows}}.",
+    "conflictResize": "Grow the board",
+    "conflictCrop": "Import only what fits",
+    "conflictCancel": "Cancel the import"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "mobile": {
+    "patterns": "Patterns",
+    "options": "Options",
+    "close": "Close",
+    "dismiss": "Close the panel"
+  }
+}
