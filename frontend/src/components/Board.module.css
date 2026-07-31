@@ -39,7 +39,10 @@
   border-radius: var(--radius-sm);
   /* Drawing is always active — there is no separate draw mode (main spec §7). */
   cursor: crosshair;
-  touch-action: none;
+  /* Lets a touch drag scroll the viewport instead of being captured as a paint
+     stroke (main spec §0 known gap, resolved). Mouse/pen painting is gated in
+     Board.tsx by pointerType, not by this property. */
+  touch-action: pan-x pan-y;
 }
 
 .grid {

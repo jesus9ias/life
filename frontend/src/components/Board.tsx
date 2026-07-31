@@ -153,8 +153,13 @@ export function Board({
         return;
       }
 
-      paintingRef.current = true;
-      paintedRef.current = new Set([`${cell.row},${cell.col}`]);
+      // A touch drag is left alone so the browser can scroll the viewport
+      // (main spec §0 known gap, resolved): only mouse/pen engage the paint
+      // stroke on move. A touch tap still toggles the cell it lands on, above.
+      if (event.pointerType !== 'touch') {
+        paintingRef.current = true;
+        paintedRef.current = new Set([`${cell.row},${cell.col}`]);
+      }
       applyDiff(toggleCell(cell.row, cell.col));
     },
     [applyDiff, cellAt, insertPattern, onSelectionConsumed, selectedPattern, toggleCell],

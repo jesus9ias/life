@@ -1,5 +1,18 @@
 # Game of Life — Main Spec
 
+## 0. Status
+
+**Published 2026-07-31.** Infrastructure deployed, frontend built and published by the workflow. Every stage of both subprojects is complete.
+
+Known gaps, carried forward rather than closed:
+
+- The 300×300 board — the documented maximum — was later exercised in a real browser on desktop and mobile: no notable performance impact, no crashes or hangs
+- Live breakpoint crossing, the `beforeunload` dialog, and native drag-and-drop were verified by construction and by unit test, but never in a real browser session — the tooling available at build time could not dispatch the necessary events
+
+Resolved since publication:
+
+- Mobile touch drag was captured entirely as a paint stroke (`touch-action: none` on the board canvas), leaving no gesture to scroll a board wider than the viewport. Confirmed on a real device. Fixed by scoping the paint-drag gesture to `pointerType !== 'touch'` in `Board.tsx` and relaxing the canvas to `touch-action: pan-x pan-y`, so a touch drag now scrolls the viewport natively; a touch tap still toggles a cell
+
 ## 1. Vision
 
 A web simulator for Conway's cellular automaton (rule 23/3, the classic variant — the only one to be implemented). The user can observe, draw, load, and export patterns on a finite board, controlling the simulation step by step or in automatic mode at different speeds.
