@@ -1,0 +1,8 @@
+{
+  "id": "clock",
+  "category": "oscillators",
+  "rle": "x = 4, y = 4, rule = B3/S23\n2bob$obob$bobo$bo!",
+  "width": 4,
+  "height": 4,
+  "order": 6
+}

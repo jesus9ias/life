@@ -18,8 +18,19 @@ import type { Pattern, PatternCategory } from '@/data/patternSchema';
  * derived from the files, so a pattern silently going missing fails.
  */
 const EXPECTED_PATTERNS: Readonly<Record<PatternCategory, readonly string[]>> = {
-  'still-lifes': ['block', 'beehive', 'loaf', 'boat', 'tub'],
-  oscillators: ['blinker', 'toad', 'beacon', 'pulsar', 'pentadecathlon'],
+  'still-lifes': ['block', 'beehive', 'loaf', 'boat', 'tub', 'table-on-table'],
+  oscillators: [
+    'blinker',
+    'toad',
+    'beacon',
+    'pulsar',
+    'pentadecathlon',
+    'clock',
+    'figure-eight',
+    'test-tube-baby',
+    'pinwheel',
+    'koks-galaxy',
+  ],
   spaceships: ['glider', 'lwss', 'mwss', 'hwss'],
   extra: ['r-pentomino', 'gosper-glider-gun'],
 };

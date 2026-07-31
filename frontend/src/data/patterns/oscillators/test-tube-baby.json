@@ -1,0 +1,8 @@
+{
+  "id": "test-tube-baby",
+  "category": "oscillators",
+  "rle": "x = 8, y = 5, rule = B3/S23\n2o4b2o$obo2bobo$2bo2bo2b$2bo2bo2b$3b2o!",
+  "width": 8,
+  "height": 5,
+  "order": 8
+}

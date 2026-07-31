@@ -1,0 +1,8 @@
+{
+  "id": "figure-eight",
+  "category": "oscillators",
+  "rle": "x = 6, y = 6, rule = B3/S23\n2o4b$2obo2b$4bob$bo4b$2bob2o$4b2o!",
+  "width": 6,
+  "height": 6,
+  "order": 7
+}

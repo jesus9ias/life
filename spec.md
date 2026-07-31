@@ -157,8 +157,8 @@ These constants live in a single configuration module in the frontend, so they c
 
 ## 11. Pattern catalog (content defined, subject to the author's review)
 
-**Still lifes**: Block, Beehive, Loaf, Boat, Tub
-**Oscillators**: Blinker, Toad, Beacon, Pulsar, Pentadecathlon
+**Still lifes**: Block, Beehive, Loaf, Boat, Tub, Table on table
+**Oscillators**: Blinker, Toad, Beacon, Pulsar, Pentadecathlon, Clock, Figure eight, Test tube baby, Pinwheel, Kok's galaxy
 **Spaceships**: Glider, Lightweight spaceship (LWSS), Middleweight spaceship (MWSS), Heavyweight spaceship (HWSS)
 **Extra**: R-pentomino, Gosper Glider Gun
 
