@@ -1,5 +1,12 @@
 .app {
   height: 100vh;
+  /* `100vh` is sized for the viewport with the mobile browser's address bar
+     hidden. While it's shown, the real visible area is shorter, and since the
+     page itself never scrolls (`overflow: hidden` below), whatever falls
+     below that shorter height — the board's last row — is unreachable.
+     `dvh` tracks the actual visible viewport; the `vh` line above is the
+     fallback for browsers that don't support it. */
+  height: 100dvh;
   width: 100vw;
   overflow: hidden;
   display: flex;
