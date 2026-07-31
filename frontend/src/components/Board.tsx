@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, type PointerEvent, type ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { CELL_SIZE_PX } from '@/config/constants';
+import { CELL_SIZE_PX, TOUCH_TAP_MAX_MOVEMENT_PX } from '@/config/constants';
 import type { Pattern } from '@/data/patternSchema';
 import type { CellSet, Diff, Dimensions } from '@/engine/types';
 import { clearGrid, drawDiff, drawFullBoard, drawGrid } from '@/rendering/canvasRenderer';
@@ -79,6 +79,20 @@ export function Board({
    */
   const paintedRef = useRef<Set<string>>(new Set());
 
+  /**
+   * A touch's candidate tap, held until release.
+   *
+   * A touch cannot act on `pointerdown` the way a mouse click does: the same
+   * gesture that starts a scroll also starts here, and only the finger's
+   * subsequent movement (or lack of it) tells the two apart.
+   */
+  const pendingTapRef = useRef<{
+    row: number;
+    col: number;
+    startX: number;
+    startY: number;
+  } | null>(null);
+
   const width = dimensions.cols * CELL_SIZE_PX;
   const height = dimensions.rows * CELL_SIZE_PX;
 
@@ -144,6 +158,20 @@ export function Board({
       const cell = cellAt(event.clientX, event.clientY);
       if (!cell) return;
 
+      // A touch's action waits for release (see `pendingTapRef`) so the
+      // browser can still scroll the viewport (main spec §0 known gap,
+      // resolved) — acting immediately here would fire on every scroll's
+      // starting touch, not just on a tap.
+      if (event.pointerType === 'touch') {
+        pendingTapRef.current = {
+          row: cell.row,
+          col: cell.col,
+          startX: event.clientX,
+          startY: event.clientY,
+        };
+        return;
+      }
+
       // A selected pattern turns the click into a placement rather than a
       // paint stroke, and is consumed by it — one pattern per click, not a
       // stamp tool.
@@ -153,13 +181,8 @@ export function Board({
         return;
       }
 
-      // A touch drag is left alone so the browser can scroll the viewport
-      // (main spec §0 known gap, resolved): only mouse/pen engage the paint
-      // stroke on move. A touch tap still toggles the cell it lands on, above.
-      if (event.pointerType !== 'touch') {
-        paintingRef.current = true;
-        paintedRef.current = new Set([`${cell.row},${cell.col}`]);
-      }
+      paintingRef.current = true;
+      paintedRef.current = new Set([`${cell.row},${cell.col}`]);
       applyDiff(toggleCell(cell.row, cell.col));
     },
     [applyDiff, cellAt, insertPattern, onSelectionConsumed, selectedPattern, toggleCell],
@@ -167,6 +190,15 @@ export function Board({
 
   const handlePointerMove = useCallback(
     (event: PointerEvent<HTMLCanvasElement>): void => {
+      if (event.pointerType === 'touch') {
+        const pending = pendingTapRef.current;
+        if (!pending) return;
+
+        const distance = Math.hypot(event.clientX - pending.startX, event.clientY - pending.startY);
+        if (distance > TOUCH_TAP_MAX_MOVEMENT_PX) pendingTapRef.current = null;
+        return;
+      }
+
       if (!paintingRef.current) return;
 
       const cell = cellAt(event.clientX, event.clientY);
@@ -181,7 +213,31 @@ export function Board({
     [applyDiff, cellAt, toggleCell],
   );
 
-  const endStroke = useCallback((): void => {
+  const handlePointerUp = useCallback(
+    (event: PointerEvent<HTMLCanvasElement>): void => {
+      if (event.pointerType === 'touch') {
+        const pending = pendingTapRef.current;
+        pendingTapRef.current = null;
+        if (!pending) return;
+
+        if (selectedPattern) {
+          applyDiff(insertPattern(selectedPattern, pending.row, pending.col));
+          onSelectionConsumed();
+        } else {
+          applyDiff(toggleCell(pending.row, pending.col));
+        }
+        return;
+      }
+
+      paintingRef.current = false;
+      paintedRef.current = new Set();
+    },
+    [applyDiff, insertPattern, onSelectionConsumed, selectedPattern, toggleCell],
+  );
+
+  /** Aborts an in-progress gesture without acting — the pointer left or was cancelled, not released. */
+  const abortStroke = useCallback((): void => {
+    pendingTapRef.current = null;
     paintingRef.current = false;
     paintedRef.current = new Set();
   }, []);
@@ -222,9 +278,9 @@ export function Board({
             aria-label={t('board.canvasLabel')}
             onPointerDown={handlePointerDown}
             onPointerMove={handlePointerMove}
-            onPointerUp={endStroke}
-            onPointerLeave={endStroke}
-            onPointerCancel={endStroke}
+            onPointerUp={handlePointerUp}
+            onPointerLeave={abortStroke}
+            onPointerCancel={abortStroke}
             onDragOver={handleDragOver}
             onDrop={handleDrop}
           />

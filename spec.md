@@ -11,7 +11,7 @@ Known gaps, carried forward rather than closed:
 
 Resolved since publication:
 
-- Mobile touch drag was captured entirely as a paint stroke (`touch-action: none` on the board canvas), leaving no gesture to scroll a board wider than the viewport. Confirmed on a real device. Fixed by scoping the paint-drag gesture to `pointerType !== 'touch'` in `Board.tsx` and relaxing the canvas to `touch-action: pan-x pan-y`, so a touch drag now scrolls the viewport natively; a touch tap still toggles a cell
+- Mobile touch drag was captured entirely as a paint stroke (`touch-action: none` on the board canvas), leaving no gesture to scroll a board wider than the viewport. Confirmed on a real device. Fixed by relaxing the canvas to `touch-action: pan-x pan-y` in `Board.module.css` and, in `Board.tsx`, deferring a touch's action until `pointerup` instead of firing it on `pointerdown`: `pendingTapRef` records the candidate cell and start position, `pointermove` cancels it once the finger has travelled past `TOUCH_TAP_MAX_MOVEMENT_PX` (a scroll, not a tap), and `pointerup` applies it only if it survived. A touch tap still toggles a cell or places the selected pattern; a touch drag now scrolls the viewport natively without also toggling the cell under the starting touch. Mouse/pen behaviour is untouched — they still act immediately on `pointerdown`
 
 ## 1. Vision
 

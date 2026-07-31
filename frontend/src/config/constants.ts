@@ -38,6 +38,14 @@ export const DEFAULT_SPEED: SpeedPreset = 'medium';
 export const DEFAULT_GRID_VISIBLE = true;
 
 /**
+ * How far a touch may travel from its start point and still count as a tap.
+ *
+ * A touch action is not resolved until release, since a finger that moves
+ * further than this is scrolling the viewport, not tapping a cell.
+ */
+export const TOUCH_TAP_MAX_MOVEMENT_PX = 10;
+
+/**
  * Probability that Random fill seeds any given cell alive (main spec §9).
  *
  * 0.18 comes from the design bundle. Below roughly 0.1 most soups die out
